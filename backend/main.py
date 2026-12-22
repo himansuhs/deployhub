@@ -1,11 +1,20 @@
 from fastapi import FastAPI 
 
-from app.api.routes import health
-
+from app.api.routes import health,applications,deployment
+from app.api.routes import kubernetes_deploy
+from sqlalchemy import select
 app = FastAPI(
     title="DeployHub API",
     description="Cloud-Native Internal Developer Platform",
     version="0.1.0"
+)
+
+app.include_router(health.router,prefix="/api/v1")
+app.include_router(applications.router,prefix="/api/v1")
+app.include_router(deployment.router,prefix="/api/v1")
+app.include_router(
+    kubernetes_deploy.router,
+    prefix="/api/v1"
 )
 
 @app.get("/")
@@ -14,8 +23,9 @@ def home():
         "message": "Welcome to DeployHub",
         "version": "0.1.0"
     }
-app.include_router(health.router,prefix="/api/v1")
+
 # Your browser sends a GET /health request.
+
 
 
 

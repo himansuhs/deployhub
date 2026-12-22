@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: deployhub-backend
+  labels:
+    app: deployhub-backend
+
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: deployhub-backend
+  template:    
+    metadata:
+      labels:
+        app: deployhub-backend
+   
+    spec:
+      serviceAccountName: deployhub-sa
+      containers:
+        - name: backend
+          image: deployhub-backend:latest
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - containerPort: 8000
+
+
+          env:
+           - name: DB_HOST
+             value: postgres-service
+
+           - name: POSTGRES_PASSWORD
+             valueFrom:
+               secretKeyRef:
+                 name: deployhub-db-secret
+                 key: POSTGRES_PASSWORD
+       
